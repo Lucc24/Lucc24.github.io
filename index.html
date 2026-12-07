@@ -147,36 +147,35 @@
 
 
 
-            const listenBrainzUsername = 'Lucc24';
-            const listenBrainzStatus = document.querySelector('#listenbrainz-status');
-            const listenBrainzLink = document.querySelector('#listenbrainz-link');
-
-            async function loadListenBrainzTrack() {
-                try {
-                    const response = await fetch(`https://api.listenbrainz.org/1/user/${listenBrainzUsername}/listens?count=1`);
-                    const data = await response.json();
-
-                    if (!data.payload || !data.payload.listens || data.payload.listens.length === 0) {
-                        throw new Error('No recent listen found');
-                    }
-
-                    const listen = data.payload.listens[0];
-                    const track = listen.track_metadata;
-
-                    listenBrainzStatus.textContent = `Last played: ${track.track_name}`;
-                    listenBrainzLink.textContent = `${track.artist_name} / ${track.release_name || ''}`;
-                    listenBrainzLink.href = `https://listenbrainz.org/user/${listenBrainzUsername}`;
-                } catch (error) {
-                    listenBrainzStatus.textContent = `ListenBrainz error: ${error.message}`;
-                }
-            }
-
-            loadListenBrainzTrack();
-            setInterval(loadListenBrainzTrack, 30000);
-
-
-
-
+            const NP_URL = 'https:spotify-np.lucc2433.workers.dev';
+            
+                        const npStatus = document.getElementById('listenbrainz-status');
+                        const npLink = document.getElementById('listenbrainz-link');
+                        let npLoaded = false;
+            
+                        async function updateNowPlaying() {
+                            try {
+                                const res = await fetch(NP_URL);
+                                if (!res.ok) throw new Error('bad response');
+                                const t = await res.json();
+            
+                                if (!t) {
+                                    npStatus.textContent = 'Nothing played yet';
+                                    return;
+                                }
+            
+                                const label = t.playing ? 'Now playing' : 'Last played';
+                                npStatus.textContent = `${label}: ${t.title} - ${t.artist}`;
+                                npLink.href = t.url || '#';
+                                npLink.textContent = t.url ? 'Open in Spotify' : '';
+                                npLoaded = true;
+                            } catch (e) {
+                                if (!npLoaded) npStatus.textContent = 'Could not load track';
+                            }
+                        }
+            
+                        updateNowPlaying();
+                        setInterval(() => { if (!document.hidden) updateNowPlaying(); }, 4000);
 
         </script>
     </body>
